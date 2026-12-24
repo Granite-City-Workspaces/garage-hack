@@ -15,7 +15,7 @@ services:
   # Keeps the sandbox off your local network (see docker/net.sh). Restarting any other service
   # can't cut the rest off. Nothing else here may change network rules.
   net:
-    image: &python mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2
+    image: mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2
     command: ["sh", "/net.sh"]
     init: true
     restart: unless-stopped
@@ -36,7 +36,7 @@ services:
   # of the tool behind Codespaces. Your Python tools are installed when it starts.
   workspace:
     <<: *after-net
-    image: *python
+    image: mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2   # same as net
     command: sh -c "pip install -q --root-user-action=ignore -r requirements.txt && touch /tmp/tools-ready; exec sleep infinity"
     working_dir: /workspaces/garage-hack
     volumes:

@@ -1,7 +1,33 @@
-# Suggests updates once a month. New releases wait a week first. Every suggestion runs the full checks and needs an approval.
+# Suggests updates once a month, after new releases have been out for a week.
+# Every suggestion runs the full checks and needs an approval.
+# Python and Node stay on their current line (3.13 and 22): only fixes to those are suggested.
 version: 2
 updates:
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { actions: { patterns: ["*"] } } }
-  - { package-ecosystem: docker-compose, directory: /, schedule: { interval: monthly }, cooldown: { default-days: 7 } }
-  - { package-ecosystem: docker, directory: /docker, schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { images: { patterns: ["*"] } } }
-  - { package-ecosystem: pip, directories: [/, /robots], schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { python: { patterns: ["*"] } } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ["*"] } }
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    ignore:
+      - { dependency-name: "devcontainers/python", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+      - { dependency-name: "node", update-types: ["version-update:semver-major"] }
+
+  - package-ecosystem: docker
+    directory: /docker
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { images: { patterns: ["*"] } }
+    ignore:
+      - { dependency-name: "devcontainers/python", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+      - { dependency-name: "node", update-types: ["version-update:semver-major"] }
+
+  - package-ecosystem: pip
+    directories: [/, /robots]
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { python: { patterns: ["*"] } }
