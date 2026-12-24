@@ -2,7 +2,9 @@ name: checks
 on:
   push: { branches: [main] }
   pull_request:
+  schedule: [{ cron: "17 13 * * 1" }]   # Mondays, to notice when something outside this repo breaks
 permissions: { contents: read }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   safe-to-share:
     runs-on: ubuntu-latest
@@ -27,3 +29,51 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r requirements.txt && python -m pytest -q
         working-directory: robots
+
+  sandbox:
+    # Starts everything the way README.md says, on Intel and on ARM (the kind of chip in newer Macs).
+    strategy:
+      fail-fast: false
+      matrix: { machine: [ubuntu-latest, ubuntu-24.04-arm] }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: docker compose up -d --build
+      - run: docker compose exec -T workspace python scripts/bootstrap.py > /dev/null
+      - run: docker compose exec -T workspace python -m pytest -q tests
+      - name: A real server on the local network is out of reach
+        run: |
+          here=$(hostname -I | cut -d' ' -f1); echo "server at $here"
+          (cd "$(mktemp -d)" && python3 -m http.server 8099 >/dev/null 2>&1 &) ; sleep 2
+          docker run --rm --entrypoint python3 garage-hack-robot-api -c "import urllib.request as u; u.urlopen('http://$here:8099', timeout=5)"
+          echo "An ordinary container reaches it. The sandbox must not:"
+          ! docker compose exec -T workspace curl -sS -m 5 "http://$here:8099"
+      - name: Start over works, even when everything is stopped
+        run: docker compose down && bash scripts/reset.sh > /dev/null && docker compose exec -T workspace python examples/toggle_light.py
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 80 net homeassistant robot-api robot-sim
+
+  codespace:
+    # A clean machine using the same tool as Codespaces and VS Code.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: npm install -g @devcontainers/cli@0.93.0
+      - name: Start it   # the output holds a password, so it is only shown, cleaned, when this fails
+        run: |
+          devcontainer up --workspace-folder . > ../up.log 2>&1 || { sed 's/Password: .*/Password: (hidden)/' ../up.log; exit 1; }
+      - run: devcontainer exec --workspace-folder . python -m pytest -q tests
+
+  ready-to-merge:
+    # The one check that main waits for. It passes only when all the others did.
+    if: always()
+    needs: [safe-to-share, robots, sandbox, codespace]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULTS" = "success success success success"
+        env: { RESULTS: "${{ join(needs.*.result, ' ') }}" }

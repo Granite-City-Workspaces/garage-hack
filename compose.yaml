@@ -1,15 +1,33 @@
 # One file for Codespaces, VS Code Dev Containers and plain `docker compose up`.
 # Every service shares one network, held open by `net`, so everything is on localhost.
-# `net` does nothing else. Restarting any other service can't cut the rest off.
 # Ports are published to your own computer only (127.0.0.1).
+# Images are pinned by fingerprint (@sha256). Dependabot suggests updates.
 name: garage-hack
 
+x-after-net: &after-net
+  network_mode: service:net
+  depends_on:
+    net: { condition: service_healthy }
+  restart: unless-stopped
+  init: true
+
 services:
+  # Keeps the sandbox off your local network (see docker/net.sh). Restarting any other service
+  # can't cut the rest off. Nothing else here may change network rules.
   net:
-    image: mcr.microsoft.com/devcontainers/python:3.13
-    command: sleep infinity
+    image: &python mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2
+    command: ["sh", "/net.sh"]
     init: true
     restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./docker/net.sh:/net.sh:ro
+    healthcheck:
+      test: ["CMD", "test", "-e", "/tmp/ready"]
+      interval: 2s
+      retries: 15
     ports:
       - "127.0.0.1:${HA_PORT:-8123}:8123"
       - "127.0.0.1:${ROBOT_API_PORT:-8790}:8790"
@@ -17,43 +35,44 @@ services:
   # Where you work. It uses a ready-made image on purpose: building one here failed in some versions
   # of the tool behind Codespaces. Your Python tools are installed when it starts.
   workspace:
-    image: mcr.microsoft.com/devcontainers/python:3.13
+    <<: *after-net
+    image: *python
     command: sh -c "pip install -q --root-user-action=ignore -r requirements.txt && touch /tmp/tools-ready; exec sleep infinity"
-    init: true
-    restart: unless-stopped
-    depends_on: [net]
-    network_mode: service:net
     working_dir: /workspaces/garage-hack
     volumes:
       - .:/workspaces/garage-hack
 
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:2026.12.3
+    <<: *after-net
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
     entrypoint: ["python3", "/sandbox/start.py"]
-    network_mode: service:net
-    restart: unless-stopped
-    init: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]   # only to become you, see ha/start.py
+    security_opt: ["no-new-privileges:true"]
     volumes:
       - ./ha/config:/config
       - ./ha/start.py:/sandbox/start.py:ro
 
   robot-sim:
+    <<: *after-net
     build: { context: ., dockerfile: docker/robot-sim.Dockerfile }
     image: garage-hack-robot-sim
-    network_mode: service:net
-    restart: unless-stopped
-    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
+  # Sees only its own code (read-only) and the folder with your keys and its log.
   robot-api:
+    <<: *after-net
     build: { context: ., dockerfile: docker/robot-api.Dockerfile }
     image: garage-hack-robot-api
-    depends_on: [net]
     command: python -m uvicorn robot_api.app:create_app --factory --host 0.0.0.0 --port 8790
-    working_dir: /workspaces/garage-hack/robots
+    working_dir: /app/robots
     environment:
       ROBOT_API_CONFIG: sandbox.json
-    network_mode: service:net
-    restart: unless-stopped
-    init: true
+      PYTHONDONTWRITEBYTECODE: "1"
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
     volumes:
-      - .:/workspaces/garage-hack
+      - ./robots:/app/robots:ro
+      - ./.sandbox:/app/.sandbox
