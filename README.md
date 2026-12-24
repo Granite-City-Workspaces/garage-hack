@@ -4,9 +4,10 @@ A pretend Garage you can program. You get your own Home Assistant with the Garag
 
 ## Start in your browser (easiest)
 1. On GitHub, click **Code**, then **Codespaces**, then **Create codespace on main**. The first start takes a few minutes.
-2. Wait for "Your sandbox is ready" in the terminal. It shows your username and password.
-3. Open the **Ports** tab and click the globe next to **Home Assistant**. Sign in, then click **Garage** in the left menu.
-4. Back in the terminal, run `python examples/toggle_light.py`. The board in your browser changes.
+2. When it asks if you trust the authors, click **Trust Folder & Continue**. If the page says "Opening Remote" for more than five minutes, refresh it.
+3. Wait for "Your sandbox is ready" in the terminal. It shows your username and password.
+4. Open the **Ports** tab and click the globe next to **Home Assistant**. Sign in, then click **Garage** in the left menu.
+5. Back in the terminal, run `python examples/toggle_light.py`. The board in your browser changes.
 
 Stop the codespace when you're done (**Code**, **Codespaces**, **Stop**). Your GitHub account includes some free hours each month, and a running codespace uses them.
 
