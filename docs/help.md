@@ -14,4 +14,8 @@ Run `docker compose` commands on your own computer, in the project folder. **In 
 
 **The robot refuses to go anywhere.** It accepts points only inside its allowed area (x and y from 1000 to 2000). After manual driving, run `docker compose restart robot-sim`.
 
+**My code can't reach something on my own network.** That's on purpose: sandbox code can use the internet, but not the speakers, TVs, printers or other computers near you (see `docker/net.sh`).
+
+**"dependency failed to start: container garage-hack-net-1 is unhealthy".** The sandbox couldn't block your local network, so it stopped. Update Docker Desktop and try again. If it still fails, use Codespaces and open an issue.
+
 **The Home Assistant phone app won't connect.** Expected. Use a browser.

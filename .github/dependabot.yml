@@ -1,0 +1,7 @@
+# Suggests updates once a month. New releases wait a week first. Every suggestion runs the full checks and needs an approval.
+version: 2
+updates:
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { actions: { patterns: ["*"] } } }
+  - { package-ecosystem: docker-compose, directory: /, schedule: { interval: monthly }, cooldown: { default-days: 7 } }
+  - { package-ecosystem: docker, directory: /docker, schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { images: { patterns: ["*"] } } }
+  - { package-ecosystem: pip, directories: [/, /robots], schedule: { interval: monthly }, cooldown: { default-days: 7 }, groups: { python: { patterns: ["*"] } } }

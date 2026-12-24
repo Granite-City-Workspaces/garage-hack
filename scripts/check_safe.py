@@ -18,7 +18,8 @@ RULES = {
     "internal web address": r"(?i)\b[a-z0-9-]+\.(?:ui\.direct|ts\.net|huducloud\.com)\b",
     "Home Assistant token": r"\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.",
 }
-ALLOWED = {"172.16.0.0"}  # Docker's own range, in ha/start.py
+ALLOWED = {  # whole ranges and textbook examples, used by docker/net.sh, ha/start.py and the tests
+    "10.0.0.0", "172.16.0.0", "192.168.0.0", "100.64.0.0", "10.0.0.1", "172.31.255.254", "192.168.1.1", "100.64.0.1"}
 PRIVATE_FILE = re.compile(r"(^|/)(\.env[^/]*|keys\.json|secrets\.yaml|[^/]+\.(pem|key))$|(^|/)\.storage/")
 BINARY = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".wav", ".mp3", ".pdf"}
 

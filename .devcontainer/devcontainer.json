@@ -5,16 +5,40 @@
   "workspaceFolder": "/workspaces/garage-hack",
   "remoteUser": "vscode",
   "shutdownAction": "stopCompose",
-  "hostRequirements": { "cpus": 2, "memory": "8gb", "storage": "32gb" },
-  "forwardPorts": [8123, 8790],
-  "portsAttributes": {
-    "8123": { "label": "Home Assistant", "onAutoForward": "notify" },
-    "8790": { "label": "Robot API", "onAutoForward": "silent" }
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
   },
-  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "forwardPorts": [
+    8123,
+    8790
+  ],
+  "portsAttributes": {
+    "8123": {
+      "label": "Home Assistant",
+      "onAutoForward": "notify"
+    },
+    "8790": {
+      "label": "Robot API",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
   "postAttachCommand": "python scripts/bootstrap.py",
   "customizations": {
-    "vscode": { "extensions": ["ms-python.python", "redhat.vscode-yaml"] },
-    "codespaces": { "openFiles": ["README.md"] }
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "redhat.vscode-yaml"
+      ]
+    },
+    "codespaces": {
+      "openFiles": [
+        "README.md"
+      ]
+    }
   }
 }

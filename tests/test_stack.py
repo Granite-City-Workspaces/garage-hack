@@ -1,5 +1,6 @@
 """Checks the running sandbox. Run inside the workspace, after bootstrap: python -m pytest -q tests"""
 import pathlib
+import socket
 import subprocess
 import sys
 import time
@@ -47,6 +48,24 @@ def test_live_updates_work_behind_the_codespaces_address():
 def test_login_is_needed():
     assert httpx.get("http://127.0.0.1:8123/api/states").status_code == 401
     assert httpx.get("http://127.0.0.1:8790/v1/robots").status_code == 401
+
+
+@pytest.mark.parametrize("address", ["192.168.1.1", "10.0.0.1", "172.31.255.254", "169.254.169.254", "100.64.0.1"])
+def test_the_sandbox_cannot_reach_a_local_network(address):
+    """Refused at once. A slow timeout would mean the block in docker/net.sh is missing."""
+    began = time.time()
+    with pytest.raises(OSError) as e:
+        socket.create_connection((address, 80), timeout=5)
+    assert not isinstance(e.value, TimeoutError) and time.time() - began < 2
+
+
+def test_nobody_in_the_workspace_can_lift_the_block():
+    r = subprocess.run("sudo iptables -F OUTPUT || iptables -F OUTPUT", shell=True, capture_output=True)
+    assert r.returncode
+
+
+def test_the_internet_still_works():
+    assert httpx.get("https://pypi.org/simple/httpx/", timeout=20).is_success
 
 
 def test_no_device_discovery():
@@ -119,7 +138,7 @@ def test_one_robot_seen_from_both_sides():
     assert until(lambda: state("vacuum.garage")["state"] == "docked", 60)
 
 
-@pytest.mark.parametrize("name", ["toggle_light", "now_playing", "robot_trip"])
+@pytest.mark.parametrize("name", ["toggle_light", "now_playing", "mood", "robot_trip"])
 def test_examples_run(name):
     until(lambda: state("vacuum.garage")["state"] == "docked", 60)
     subprocess.run([sys.executable, f"examples/{name}.py"], cwd=ROOT, check=True, timeout=90)

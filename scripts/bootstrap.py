@@ -171,10 +171,10 @@ def main():
     home_assistant(env)
     robot(env)
     port = env.get("HA_PORT", "8123")
-    where = "open the Ports tab and click the globe next to 'Home Assistant'" if os.environ.get("CODESPACES") \
-        else f"open http://localhost:{port}"
-    print(f"\nYour sandbox is ready.\n\n  Home Assistant: {where}\n  Username: {env['HA_USERNAME']}"
-          f"\n  Password: {env['HA_PASSWORD']}\n\nTry it:  python examples/toggle_light.py\n")
+    name, domain = os.environ.get("CODESPACE_NAME"), os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+    where = f"https://{name}-8123.{domain}" if name and domain else f"http://localhost:{port}"
+    print(f"\nYour sandbox is ready.\n\n  Open:     {where}\n  Username: {env['HA_USERNAME']}"
+          f"\n  Password: {env['HA_PASSWORD']}\n\nTry it:   python examples/mood.py demo\n")
 
 
 if __name__ == "__main__":

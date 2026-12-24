@@ -1,12 +1,12 @@
 # Ideas
 
 **First hour**
-- Change the brightness in `examples/toggle_light.py` and watch the board.
+- Add your own mood to `examples/mood.py`.
 - Build an automation by clicking: when the music plays, dim the board.
 - Add a card to `ha/config/dashboards/garage.yaml`.
 
 **An evening**
-- Room moods: one button each for focus, social and demo day.
+- Put the moods from `examples/mood.py` on the dashboard, one button each.
 - A now-playing page made for a big screen.
 - Vote to skip: three votes and the track changes.
 - A robot route planner: click points on the map, then send the robot.
