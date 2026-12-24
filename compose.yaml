@@ -6,8 +6,7 @@ name: garage-hack
 
 services:
   net:
-    image: garage-hack-workspace
-    build: { context: ., dockerfile: docker/workspace.Dockerfile }
+    image: mcr.microsoft.com/devcontainers/python:3.13
     command: sleep infinity
     init: true
     restart: unless-stopped
@@ -15,10 +14,11 @@ services:
       - "127.0.0.1:${HA_PORT:-8123}:8123"
       - "127.0.0.1:${ROBOT_API_PORT:-8790}:8790"
 
+  # Where you work. It uses a ready-made image on purpose: building one here failed in some versions
+  # of the tool behind Codespaces. Your Python tools are installed when it starts.
   workspace:
-    image: garage-hack-workspace
-    build: { context: ., dockerfile: docker/workspace.Dockerfile }   # Codespaces looks for it here too
-    command: sleep infinity
+    image: mcr.microsoft.com/devcontainers/python:3.13
+    command: sh -c "pip install -q --root-user-action=ignore -r requirements.txt && touch /tmp/tools-ready; exec sleep infinity"
     init: true
     restart: unless-stopped
     depends_on: [net]
@@ -45,7 +45,8 @@ services:
     init: true
 
   robot-api:
-    image: garage-hack-workspace
+    build: { context: ., dockerfile: docker/robot-api.Dockerfile }
+    image: garage-hack-robot-api
     depends_on: [net]
     command: python -m uvicorn robot_api.app:create_app --factory --host 0.0.0.0 --port 8790
     working_dir: /workspaces/garage-hack/robots

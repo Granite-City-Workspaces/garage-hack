@@ -11,8 +11,21 @@ import subprocess
 import sys
 import time
 
-import httpx
-from websockets.sync.client import connect
+
+def wait_for_tools(marker=pathlib.Path("/tmp/tools-ready"), seconds=300):
+    """The workspace installs its Python tools when it starts (see compose.yaml)."""
+    end = time.time() + seconds
+    if not marker.exists():
+        print("Installing your Python tools...", flush=True)
+    while not marker.exists():
+        if time.time() > end:
+            sys.exit("Your Python tools did not install. Check your internet connection, then see docs/help.md.")
+        time.sleep(1)
+
+
+wait_for_tools()
+import httpx  # noqa: E402
+from websockets.sync.client import connect  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENV, KEYS = ROOT / ".env", ROOT / ".sandbox" / "keys.json"
