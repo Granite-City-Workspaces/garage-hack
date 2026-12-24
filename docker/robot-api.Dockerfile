@@ -1,3 +1,3 @@
-FROM mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2
+FROM mcr.microsoft.com/devcontainers/python:3.15@sha256:6e261c4a01a94ab86485a6b9d08083c3e968ea51440c0c24b6efaa771c33312d
 COPY robots/requirements.txt /tmp/robots.txt
 RUN pip install --no-cache-dir -r /tmp/robots.txt
