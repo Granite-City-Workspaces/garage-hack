@@ -49,3 +49,5 @@ Need a first project? See [docs/ideas.md](docs/ideas.md). Stuck? See [docs/help.
 1. **Sandbox only.** Don't connect it to real devices, in the building or anywhere else you don't own, and don't scan networks. To try something on the real room, ask Granite City staff for a test session.
 2. **Keep keys private.** Never commit `.env`, and never set a port to Public in Codespaces.
 3. **Nothing goes live by itself.** Staff review and install anything that reaches the real room.
+
+Shared under the [MIT license](LICENSE).

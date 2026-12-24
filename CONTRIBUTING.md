@@ -1,6 +1,6 @@
 # Sharing your work
 
-1. Make a branch (or a fork) and commit your change.
+1. Fork this repo and commit your change to your fork. In a codespace, GitHub offers to make the fork when you first commit.
 2. Open a pull request. Say what it does and how you tried it.
 3. The checks run by themselves: they start the whole sandbox and test it. A maintainer then reviews and merges.
 
@@ -17,3 +17,5 @@ cd robots && python -m pytest -q
 ```
 
 Found a security problem? Tell Granite City staff privately instead of opening an issue.
+
+This repo is public and uses the [MIT license](LICENSE). What you contribute is shared under it, so leave out anything you want to keep to yourself.
