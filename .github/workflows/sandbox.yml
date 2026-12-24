@@ -27,5 +27,6 @@ jobs:
         with: { persist-credentials: false }
       - run: npm install -g @devcontainers/cli@0.93.0
       - name: Start it   # the output holds a password, so it is only shown, cleaned, when this fails
-        run: devcontainer up --workspace-folder . > up.log 2>&1 || { sed 's/Password: .*/Password: (hidden)/' up.log; exit 1; }
+        run: |
+          devcontainer up --workspace-folder . > ../up.log 2>&1 || { sed 's/Password: .*/Password: (hidden)/' ../up.log; exit 1; }
       - run: devcontainer exec --workspace-folder . python -m pytest -q tests
