@@ -33,12 +33,7 @@
       "extensions": [
         "ms-python.python",
         "redhat.vscode-yaml"
-      ],
-      "settings": {
-        "workbench.editorAssociations": {
-          "**/README.md": "vscode.markdown.preview.editor"
-        }
-      }
+      ]
     },
     "codespaces": {
       "openFiles": [

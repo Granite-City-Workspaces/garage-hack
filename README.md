@@ -5,8 +5,8 @@
 A pretend Garage you can program. You get your own Home Assistant with the Garage's music player, TVs, board and robot vacuum, all simulated. Nothing here is connected to the real room, so break whatever you like.
 
 ## Start in your browser (easiest)
-1. Click the **Open in GitHub Codespaces** button above, then **Create new codespace**. You need a free GitHub account. The first start takes a few minutes.
-2. When it asks if you trust the authors, click **Trust Folder & Continue**. If the page says "Opening Remote" for more than five minutes, refresh it.
+1. Click the **Open in GitHub Codespaces** button above, then **Create new codespace**. You need a free GitHub account. The first start takes about seven minutes. Later starts are quick.
+2. When it asks if you trust the authors, click **Trust Folder & Continue**. If the page says "Opening Remote" for more than ten minutes, refresh it.
 3. Wait for "Your sandbox is ready" in the terminal. It shows a link, a username and a password.
 4. Ctrl+click the link (Cmd+click on a Mac). Sign in, then click **Garage** in the left menu.
 5. Back in the terminal, run `python examples/mood.py demo`. The room in your browser changes. Try `focus` and `social` too.
