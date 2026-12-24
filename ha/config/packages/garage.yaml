@@ -1,0 +1,298 @@
+# The pretend Garage. Six entities, built only from Home Assistant's own template and helper
+# features. See docs/entities.md.
+# Helpers (sim_*) hold the state and do not exist in the real room, so build on the six entities instead.
+
+input_select:
+  # Made-up songs: title | artist | album
+  sim_track:
+    name: "Sim: track"
+    options:
+      - Workbench Morning | The Sandboxers | Pretend Garage
+      - Solder and Smoke | Nine Volt | Loose Wires
+      - Demo Day | The Sandboxers | Pretend Garage
+      - Roll-Up Door | Concrete Floor | Bay Two
+      - Ship It Friday | Nine Volt | Loose Wires
+    initial: Workbench Morning | The Sandboxers | Pretend Garage
+  sim_music_state:
+    name: "Sim: music state"
+    options: [paused, playing, idle]
+    initial: paused
+  sim_cave_source:
+    name: "Sim: Cave input"
+    options: [HDMI 2, HDMI 3]
+    initial: HDMI 2
+  sim_lobby_source:
+    name: "Sim: Lobby input"
+    options: [TV, HDMI 1, HDMI 2]
+    initial: TV
+input_boolean:
+  sim_music_muted:
+    name: "Sim: music muted"
+    initial: false
+  sim_cave_on:
+    name: "Sim: Cave TV on"
+    initial: false
+  sim_cave_muted:
+    name: "Sim: Cave TV muted"
+    initial: false
+  sim_lobby_on:
+    name: "Sim: Lobby TV on"
+    initial: false
+  sim_lobby_muted:
+    name: "Sim: Lobby TV muted"
+    initial: false
+  sim_vibe_on:
+    name: "Sim: board on"
+    initial: true
+
+input_number:
+  sim_music_volume:
+    name: "Sim: music volume"
+    min: 0
+    max: 1
+    step: 0.01
+    initial: 0.3
+  sim_cave_volume:
+    name: "Sim: Cave volume"
+    min: 0
+    max: 1
+    step: 0.01
+    initial: 0.2
+  sim_lobby_volume:
+    name: "Sim: Lobby volume"
+    min: 0
+    max: 1
+    step: 0.01
+    initial: 0.2
+  sim_vibe_brightness:
+    name: "Sim: board brightness"
+    min: 10
+    max: 255
+    step: 1
+    initial: 102
+
+template:
+  - sensor:
+      - name: Garage Now Playing
+        unique_id: sandbox_now_playing
+        default_entity_id: sensor.garage_now_playing
+        icon: mdi:music
+        state: "{{ states('input_select.sim_track').split(' | ')[:2] | join(' - ') }}"
+        attributes:
+          track: "{{ states('input_select.sim_track').split(' | ')[0] }}"
+          artist: "{{ states('input_select.sim_track').split(' | ')[1] }}"
+          album: "{{ states('input_select.sim_track').split(' | ')[2] }}"
+
+  - media_player:
+      # Music. The real room caps volume at 75%, so this one does too. No "previous track".
+      - name: Garage
+        unique_id: sandbox_music
+        default_entity_id: media_player.garage
+        device_class: speaker
+        state: "{{ states('input_select.sim_music_state') }}"
+        volume_level: "{{ states('input_number.sim_music_volume') | float(0) }}"
+        is_volume_muted: "{{ is_state('input_boolean.sim_music_muted', 'on') }}"
+        media_content_type: music
+        media_title: "{{ state_attr('sensor.garage_now_playing', 'track') }}"
+        media_artist: "{{ state_attr('sensor.garage_now_playing', 'artist') }}"
+        media_album_name: "{{ state_attr('sensor.garage_now_playing', 'album') }}"
+        media_play:
+          - &music_playing
+            action: input_select.select_option
+            target: { entity_id: input_select.sim_music_state }
+            data: { option: playing }
+        media_pause:
+          - action: input_select.select_option
+            target: { entity_id: input_select.sim_music_state }
+            data: { option: paused }
+        media_next_track:
+          - action: input_select.select_next
+            target: { entity_id: input_select.sim_track }
+          - *music_playing
+        volume_set:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_music_volume }
+            data:
+              value: "{{ [volume_level | float(0), 0.75] | min }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target: { entity_id: input_boolean.sim_music_muted }
+
+      # Cave TV. Volume capped at 40%, two inputs in use.
+      - name: Garage Cave
+        unique_id: sandbox_cave
+        default_entity_id: media_player.garage_cave
+        device_class: tv
+        state: "{{ states('input_boolean.sim_cave_on') }}"
+        volume_level: "{{ states('input_number.sim_cave_volume') | float(0) }}"
+        is_volume_muted: "{{ is_state('input_boolean.sim_cave_muted', 'on') }}"
+        source: "{{ states('input_select.sim_cave_source') }}"
+        source_list: "{{ ['HDMI 2', 'HDMI 3'] }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target: { entity_id: input_boolean.sim_cave_on }
+        turn_off:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.sim_cave_on }
+        volume_set:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_cave_volume }
+            data:
+              value: "{{ [volume_level | float(0), 0.4] | min }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target: { entity_id: input_boolean.sim_cave_muted }
+        select_source:
+          - action: input_select.select_option
+            target: { entity_id: input_select.sim_cave_source }
+            data:
+              option: "{{ source }}"
+
+      # Lobby TV. Volume goes up and down in steps only: there is no "set to 30%".
+      # The real remote can only cycle inputs, so select_source is missing; use script.garage_lobby_next_input.
+      - name: Garage Lobby
+        unique_id: sandbox_lobby
+        default_entity_id: media_player.garage_lobby
+        device_class: tv
+        state: "{{ states('input_boolean.sim_lobby_on') }}"
+        is_volume_muted: "{{ is_state('input_boolean.sim_lobby_muted', 'on') }}"
+        source: "{{ states('input_select.sim_lobby_source') }}"
+        source_list: "{{ ['TV', 'HDMI 1', 'HDMI 2'] }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target: { entity_id: input_boolean.sim_lobby_on }
+        turn_off:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.sim_lobby_on }
+        volume_up:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_lobby_volume }
+            data:
+              value: "{{ [states('input_number.sim_lobby_volume') | float(0) + 0.05, 1] | min | round(2) }}"
+        volume_down:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_lobby_volume }
+            data:
+              value: "{{ [states('input_number.sim_lobby_volume') | float(0) - 0.05, 0] | max | round(2) }}"
+        volume_mute:
+          - action: "input_boolean.turn_{{ 'on' if is_volume_muted else 'off' }}"
+            target: { entity_id: input_boolean.sim_lobby_muted }
+
+  # The board. "Off" means blacked out, because the real one can't be powered off remotely.
+  - light:
+      - name: Garage Vibe
+        unique_id: sandbox_vibe
+        default_entity_id: light.garage_vibe
+        state: "{{ is_state('input_boolean.sim_vibe_on', 'on') }}"
+        level: "{{ states('input_number.sim_vibe_brightness') | int(102) }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target: { entity_id: input_boolean.sim_vibe_on }
+        turn_off:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.sim_vibe_on }
+        set_level:
+          - action: input_boolean.turn_on
+            target: { entity_id: input_boolean.sim_vibe_on }
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_vibe_brightness }
+            data:
+              value: "{{ [brightness | int(102), 10] | max }}"
+
+  # Robot vacuum. This is the same simulated robot that the Robot API in robots/ drives.
+  - vacuum:
+      - name: Garage
+        unique_id: sandbox_vacuum
+        default_entity_id: vacuum.garage
+        availability: "{{ has_value('sensor.sim_robot_state') }}"
+        state: >-
+          {% set s = states('sensor.sim_robot_state') %}
+          {{ {'moving': 'cleaning', 'manual_control': 'cleaning'}.get(s, s) }}
+        fan_speed: "{{ states('sensor.sim_robot_fan') }}"
+        fan_speeds: [low, medium, high, max]
+        start:
+          - action: rest_command.sim_robot
+            data: { do: start }
+          - &robot_refresh
+            action: homeassistant.update_entity
+            target: { entity_id: [sensor.sim_robot_state, sensor.sim_robot_fan] }
+        pause:
+          - action: rest_command.sim_robot
+            data: { do: pause }
+          - *robot_refresh
+        stop:
+          - action: rest_command.sim_robot
+            data: { do: stop }
+          - *robot_refresh
+        return_to_base:
+          - action: rest_command.sim_robot
+            data: { do: home }
+          - *robot_refresh
+        locate:
+          - action: rest_command.sim_robot_locate
+        set_fan_speed:
+          - action: rest_command.sim_robot_fan
+            data:
+              speed: "{{ fan_speed }}"
+          - *robot_refresh
+
+# Links to the simulated robot, which runs next to Home Assistant and nowhere else.
+rest:
+  - resource: http://127.0.0.1:8780/api/v2/robot/state/attributes
+    scan_interval: 3
+    sensor:
+      - name: "Sim robot state"
+        unique_id: sandbox_robot_state
+        value_template: >-
+          {{ value_json | selectattr('__class', 'eq', 'StatusStateAttribute') | map(attribute='value') | first }}
+      - name: "Sim robot fan"
+        unique_id: sandbox_robot_fan
+        value_template: >-
+          {{ value_json | selectattr('__class', 'eq', 'PresetSelectionStateAttribute')
+             | selectattr('type', 'eq', 'fan_speed') | map(attribute='value') | first }}
+
+rest_command:
+  sim_robot:
+    url: http://127.0.0.1:8780/api/v2/robot/capabilities/BasicControlCapability
+    method: put
+    content_type: application/json
+    payload: '{"action": "{{ do }}"}'
+  sim_robot_locate:
+    url: http://127.0.0.1:8780/api/v2/robot/capabilities/LocateCapability
+    method: put
+    content_type: application/json
+    payload: '{"action": "locate"}'
+  sim_robot_fan:
+    url: http://127.0.0.1:8780/api/v2/robot/capabilities/FanSpeedControlCapability/preset
+    method: put
+    content_type: application/json
+    payload: '{"name": "{{ speed }}"}'
+
+script:
+  garage_lobby_next_input:
+    alias: "Lobby TV: next input"
+    sequence:
+      - action: input_select.select_next
+        target: { entity_id: input_select.sim_lobby_source }
+
+automation:
+  # Example to copy. Fire the event `sandbox_all_off` (Developer tools > Events) to run it.
+  - id: sandbox_all_off
+    alias: "Sandbox: all off"
+    description: "Pause the music, turn both TVs off, black out the board."
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: sandbox_all_off
+    actions:
+      - action: media_player.media_pause
+        target:
+          entity_id: media_player.garage
+      - action: media_player.turn_off
+        target:
+          entity_id:
+            - media_player.garage_cave
+            - media_player.garage_lobby
+      - action: light.turn_off
+        target:
+          entity_id: light.garage_vibe

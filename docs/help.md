@@ -1,0 +1,17 @@
+# Help
+
+Run `docker compose` commands on your own computer, in the project folder. **In Codespaces** there is no `docker` command. Press Ctrl+Shift+P (Cmd+Shift+P on a Mac) and choose **Codespaces: Rebuild Container** instead. That restarts everything and keeps your files.
+
+**Something did not start.** Run `docker compose ps`, then `docker compose logs homeassistant --tail 50`. The usual causes are Docker Desktop not running, or low memory (give Docker at least 4 GB).
+
+**"Port is already allocated".** Something else uses port 8123 or 8790. In VS Code, make a file named `.env` in the project folder with the line `HA_PORT=8124` or `ROBOT_API_PORT=8791`, then run `docker compose up -d` again.
+
+**I lost my password.** It's in `.env`, in the project folder.
+
+**I want to start over.** On your computer, run `bash scripts/reset.sh` (on Windows, use Git Bash). In Codespaces, delete the codespace and create a new one. Your own files are kept; only the login, keys and Home Assistant's saved state are cleared. Commit your work before you delete a codespace.
+
+**Home Assistant says my YAML is wrong.** Go to Developer tools, then YAML, then Check configuration. To load a change, restart from the same page, or run `docker compose restart homeassistant`.
+
+**The robot refuses to go anywhere.** It accepts points only inside its allowed area (x and y from 1000 to 2000). After manual driving, run `docker compose restart robot-sim`.
+
+**The Home Assistant phone app won't connect.** Expected. Use a browser.

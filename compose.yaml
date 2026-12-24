@@ -1,0 +1,58 @@
+# One file for Codespaces, VS Code Dev Containers and plain `docker compose up`.
+# Every service shares one network, held open by `net`, so everything is on localhost.
+# `net` does nothing else. Restarting any other service can't cut the rest off.
+# Ports are published to your own computer only (127.0.0.1).
+name: garage-hack
+
+services:
+  net:
+    image: garage-hack-workspace
+    build: { context: ., dockerfile: docker/workspace.Dockerfile }
+    command: sleep infinity
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HA_PORT:-8123}:8123"
+      - "127.0.0.1:${ROBOT_API_PORT:-8790}:8790"
+
+  workspace:
+    image: garage-hack-workspace
+    build: { context: ., dockerfile: docker/workspace.Dockerfile }   # Codespaces looks for it here too
+    command: sleep infinity
+    init: true
+    restart: unless-stopped
+    depends_on: [net]
+    network_mode: service:net
+    working_dir: /workspaces/garage-hack
+    volumes:
+      - .:/workspaces/garage-hack
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3
+    entrypoint: ["python3", "/sandbox/start.py"]
+    network_mode: service:net
+    restart: unless-stopped
+    init: true
+    volumes:
+      - ./ha/config:/config
+      - ./ha/start.py:/sandbox/start.py:ro
+
+  robot-sim:
+    build: { context: ., dockerfile: docker/robot-sim.Dockerfile }
+    image: garage-hack-robot-sim
+    network_mode: service:net
+    restart: unless-stopped
+    init: true
+
+  robot-api:
+    image: garage-hack-workspace
+    depends_on: [net]
+    command: python -m uvicorn robot_api.app:create_app --factory --host 0.0.0.0 --port 8790
+    working_dir: /workspaces/garage-hack/robots
+    environment:
+      ROBOT_API_CONFIG: sandbox.json
+    network_mode: service:net
+    restart: unless-stopped
+    init: true
+    volumes:
+      - .:/workspaces/garage-hack

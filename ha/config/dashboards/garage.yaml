@@ -1,0 +1,24 @@
+title: Garage
+views:
+  - title: Garage
+    path: garage
+    cards:
+      - type: media-control
+        entity: media_player.garage
+      - type: media-control
+        entity: media_player.garage_cave
+      - type: entities
+        title: Lobby TV
+        entities:
+          - media_player.garage_lobby
+          - entity: script.garage_lobby_next_input
+            name: Next input
+      - type: tile
+        entity: light.garage_vibe
+        features:
+          - type: light-brightness
+      - type: tile
+        entity: vacuum.garage
+        features:
+          - type: vacuum-commands
+            commands: [start_pause, stop, locate, return_home]

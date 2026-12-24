@@ -1,0 +1,30 @@
+name: sandbox
+# Starts the whole sandbox like a member would, then tests it. Skipped when only text changed.
+on:
+  push: { branches: [main], paths-ignore: ["**.md"] }
+  pull_request: { paths-ignore: ["**.md"] }
+permissions: { contents: read }
+concurrency: { group: "sandbox-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  start-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: docker compose up -d --build
+      - run: docker compose exec -T workspace python scripts/bootstrap.py > /dev/null
+      - run: docker compose exec -T workspace python -m pytest -q tests
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 80 homeassistant robot-api robot-sim
+
+  codespace:
+    # A clean machine using the same tool as Codespaces and VS Code.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: npm install -g @devcontainers/cli@0.93.0
+      - run: devcontainer up --workspace-folder . > /dev/null   # the output holds a password
+      - run: devcontainer exec --workspace-folder . python -m pytest -q tests

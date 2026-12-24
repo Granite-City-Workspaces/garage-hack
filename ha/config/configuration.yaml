@@ -1,0 +1,34 @@
+# Garage sandbox. Everything here is pretend: no real device is connected.
+# `default_config:` is left out on purpose. It turns on network discovery, which could find
+# real devices on whatever network your laptop is on. Please don't add it.
+homeassistant:
+  name: Garage Sandbox
+  time_zone: America/Los_Angeles
+  country: US
+  unit_system: us_customary
+  packages: !include_dir_named packages
+
+frontend:
+config:
+history:
+logbook:
+sun:
+system_health:
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+lovelace:
+  dashboards:
+    garage-sandbox:
+      mode: yaml
+      title: Garage
+      icon: mdi:garage-variant
+      show_in_sidebar: true
+      filename: dashboards/garage.yaml
+
+# History lives inside the container and is thrown away with it.
+recorder:
+  db_url: sqlite:////tmp/ha.db
+  purge_keep_days: 2

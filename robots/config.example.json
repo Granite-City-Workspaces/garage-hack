@@ -1,0 +1,14 @@
+{
+  "keys_file": "keys.json",
+  "audit_file": "audit.jsonl",
+  "quiet_hours": "00:00-06:00",
+  "robots": {
+    "sim": {
+      "url": "http://127.0.0.1:8780",
+      "motion": true,
+      "allowed_area": [{"x1": 1000, "y1": 1000, "x2": 2000, "y2": 2000}],
+      "max_drive_speed": 0.4,
+      "min_battery": 30
+    }
+  }
+}
