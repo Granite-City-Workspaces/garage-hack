@@ -44,7 +44,7 @@ The real room uses, or plans to use, the same names, so good work can move there
 - **By clicking:** in Home Assistant, go to Settings, then Automations. What you save lands in `ha/config/automations.yaml`. To share it, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **With Python:** copy a file in `examples/`. Your token is already set up.
 - **With anything else:** use Home Assistant's [REST](https://developers.home-assistant.io/docs/api/rest) or [WebSocket](https://developers.home-assistant.io/docs/api/websocket) API. The address and token are in `.env`.
-- **With robots:** see [robots/README.md](robots/README.md).
+- **With robots:** see [robots/README.md](robots/README.md), or make a pretend [Reachy Mini say hello](projects/reachy/README.md).
 
 Need a first project? See [docs/ideas.md](docs/ideas.md). Stuck? See [docs/help.md](docs/help.md). Ready to share? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
