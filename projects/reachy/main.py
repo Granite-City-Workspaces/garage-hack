@@ -1,4 +1,4 @@
-"""Say hello: wake up, look around, wiggle, bow, sleep. Start sim.py first, then change the moves."""
+"""Say hello in Python: wake up, look around, wiggle, bow, sleep. Change the moves in hello()."""
 import json
 import time
 import urllib.error
@@ -15,7 +15,7 @@ def call(path, body=None):
 
 def play(name, seconds=3):
     call(f"/api/move/play/{name}")
-    time.sleep(seconds)  # the call returns before the move ends
+    time.sleep(seconds)  # the call returns at once, and he ignores a new move until this one ends
 
 
 def move(seconds=0.8, antennas=None, **head):
@@ -26,10 +26,11 @@ def move(seconds=0.8, antennas=None, **head):
     if antennas:
         body["antennas"] = antennas
     call("/api/move/goto", body)
-    time.sleep(seconds)
+    time.sleep(seconds + 0.1)
 
 
 def hello():
+    call("/api/motors/set_mode/enabled")  # without this he stays limp
     play("wake_up")
     for yaw in (0.4, -0.4, 0):
         move(yaw=yaw)
@@ -38,6 +39,7 @@ def hello():
     move(pitch=0.35)
     move(pitch=0)
     play("goto_sleep")
+    call("/api/motors/set_mode/disabled")
 
 
 if __name__ == "__main__":
@@ -46,4 +48,4 @@ if __name__ == "__main__":
     except urllib.error.HTTPError as e:
         print("The robot refused that:", e.read().decode())
     except urllib.error.URLError:
-        print("No robot answering. In another terminal run: python projects/reachy/sim.py")
+        print("Reachy is not answering. If the sandbox just started, wait a minute and try again.")

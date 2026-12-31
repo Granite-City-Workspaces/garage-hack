@@ -31,6 +31,7 @@ services:
     ports:
       - "127.0.0.1:${HA_PORT:-8123}:8123"
       - "127.0.0.1:${ROBOT_API_PORT:-8790}:8790"
+      - "127.0.0.1:${REACHY_PORT:-8791}:8791"
 
   # Where you work. It uses a ready-made image on purpose: building one here failed in some versions
   # of the tool behind Codespaces. Your Python tools are installed when it starts.
@@ -76,3 +77,23 @@ services:
     volumes:
       - ./robots:/app/robots:ro
       - ./.sandbox:/app/.sandbox
+
+  # A pretend Reachy Mini: the maker's own software, simulated. Reached at localhost:8000 inside the sandbox only,
+  # because it has no login.
+  reachy-sim:
+    <<: *after-net
+    build: { context: ., dockerfile: docker/reachy-sim.Dockerfile }
+    image: garage-hack-reachy-sim
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # The page that shows him. It can only look.
+  reachy-view:
+    <<: *after-net
+    image: mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2   # same as net
+    command: ["python3", "/view/serve.py"]
+    user: vscode
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./projects/reachy/view:/view:ro

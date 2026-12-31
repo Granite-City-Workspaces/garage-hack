@@ -1,0 +1,12 @@
+[
+  {"emotion": "curious1"},
+  {"move": true, "yaw": 0.6, "body": 0.4, "seconds": 1.2},
+  {"move": true, "yaw": -0.6, "body": -0.4, "seconds": 1.6},
+  {"emotion": "amazed1"},
+  {"dance": "yeah_nod"},
+  {"dance": "side_to_side_sway"},
+  {"dance": "groovy_sway_and_roll"},
+  {"emotion": "success1"},
+  {"wait": 0.5},
+  {"emotion": "grateful1"}
+]

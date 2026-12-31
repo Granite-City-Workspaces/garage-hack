@@ -1,4 +1,5 @@
 """Checks the running sandbox. Run inside the workspace, after bootstrap: python -m pytest -q tests"""
+import json
 import pathlib
 import socket
 import subprocess
@@ -142,6 +143,44 @@ def test_one_robot_seen_from_both_sides():
 def test_examples_run(name):
     until(lambda: state("vacuum.garage")["state"] == "docked", 60)
     subprocess.run([sys.executable, f"examples/{name}.py"], cwd=ROOT, check=True, timeout=90)
+
+
+REACHY = "http://127.0.0.1:8000/api"
+sys.path.insert(0, str(ROOT / "projects" / "reachy"))
+
+
+def test_reachy_moves_and_the_page_shows_it():
+    assert until(lambda: httpx.get(REACHY + "/daemon/status").json()["state"] == "running", 60)
+    httpx.post(REACHY + "/motors/set_mode/enabled").raise_for_status()
+    httpx.post(REACHY + "/move/goto", json={"duration": 0.5, "head_pose": {"yaw": 0.4}}).raise_for_status()
+    assert until(lambda: abs(httpx.get("http://127.0.0.1:8791/state").json()["head_pose"]["yaw"] - 0.4) < 0.05, 5)
+
+
+def test_the_reachy_page_can_only_look():
+    assert httpx.get("http://127.0.0.1:8791/").is_success
+    assert httpx.get("http://127.0.0.1:8791/api/daemon/status").status_code == 404
+    assert httpx.post("http://127.0.0.1:8791/api/move/play/wake_up").status_code == 501
+
+
+@pytest.mark.parametrize("file", sorted((ROOT / "projects/reachy/routines").glob("*.json")), ids=lambda f: f.stem)
+def test_every_reachy_routine_is_playable(file):
+    import routine
+    assert routine.check(json.loads(file.read_text(encoding="utf-8")), routine.known_moves())
+
+
+def test_a_reachy_routine_plays_to_the_end():
+    subprocess.run([sys.executable, "projects/reachy/routine.py", "projects/reachy/routines/hello.json"], cwd=ROOT, check=True, timeout=90)
+    assert httpx.get(REACHY + "/motors/status").json()["mode"] == "disabled"
+
+
+@pytest.mark.parametrize("bad", [
+    [], {}, ["x"], [{"play": "/api/apps/install"}], [{"move": True, "yaw": 3}], [{"move": True, "yaw": float("nan")}],
+    [{"move": True, "yaw": 0.8, "body": -1}], [{"move": True, "antennas": [1]}], [{"move": True, "file": "x"}],
+    [{"emotion": "../../x"}], [{"emotion": ["cheerful1"]}], [{"wait": 10}] * 13, [{"wait": 1}] * 61])
+def test_reachy_refuses_a_bad_routine(bad):
+    import routine
+    with pytest.raises(routine.Bad):
+        routine.check(bad, {"emotion": ["cheerful1"], "dance": []})
 
 
 def test_setup_twice_changes_nothing():

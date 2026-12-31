@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretend Reachy</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #e9edf0; color: #1f2a30; font: 16px/1.4 system-ui, sans-serif; overflow: hidden }
+  #say { position: fixed; left: 20px; top: 16px; margin: 0 }
+  #say b { display: block; font-size: 20px }
+</style>
+<p id="say" role="status"><b>Pretend Reachy</b><span>Connecting</span></p>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" },
+  "integrity": { "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28" } }
+</script>
+<script type="module">
+// A simple drawing at about the right size, not the maker's 3D model.
+// The robot's axes: x forward, y to his left, z up. Meters and radians.
+import * as THREE from "three";
+const say = document.querySelector("#say span");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 10);
+camera.up.set(0, 0, 1); camera.position.set(0.86, 0.36, 0.38); camera.lookAt(0, 0, 0.17);
+const paint = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+document.body.append(paint.domElement);
+const fit = () => { paint.setPixelRatio(devicePixelRatio); paint.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight;
+  camera.fov = innerWidth < innerHeight ? 50 : 32; camera.updateProjectionMatrix(); };
+addEventListener("resize", fit); fit();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa7ae, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(1, 1, 2); scene.add(sun);
+const white = new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: .5 }), dark = new THREE.MeshStandardMaterial({ color: 0x20262a, roughness: .35 });
+const add = (parent, shape, look, x, y, z) => { const m = new THREE.Mesh(shape, look); m.position.set(x, y, z); parent.add(m); return m; };
+const body = new THREE.Group(), head = new THREE.Group(); scene.add(body, head); head.rotation.order = "ZYX";
+add(body, new THREE.CylinderGeometry(.062, .078, .12, 48), white, 0, 0, .06).rotation.x = Math.PI / 2;
+add(body, new THREE.BoxGeometry(.004, .03, .012), dark, .072, 0, .06);
+add(head, new THREE.SphereGeometry(1, 48, 32), white, 0, 0, .045).scale.set(.055, .078, .052);
+for (const [y, size] of [[-.031, .024], [.031, .018]]) { const eye = add(head, new THREE.CylinderGeometry(size, size, .03, 40), dark, .045, y, .05); eye.rotation.z = Math.PI / 2;
+  add(head, new THREE.SphereGeometry(size * .3, 16, 12), white, .06, y + size * .3, .05 + size * .35); }
+const ears = [-1, 1].map(side => { const ear = new THREE.Group(); ear.position.set(-.037, side * .052, .072); head.add(ear);
+  add(ear, new THREE.CylinderGeometry(.0018, .0018, .13, 12), dark, 0, 0, .065).rotation.x = Math.PI / 2;
+  add(ear, new THREE.SphereGeometry(.006, 16, 12), dark, 0, 0, .13); ear.userData.axis = new THREE.Vector3(.86, -side * .5, -.1).normalize(); return ear; });
+async function look() {
+  try {
+    const s = await (await fetch("/state")).json(), p = s.head_pose;
+    head.position.set(p.x, p.y, .15 + p.z); head.rotation.set(p.roll, p.pitch, p.yaw); body.rotation.z = s.body_yaw;
+    s.antennas_position.forEach((turn, i) => ears[i].quaternion.setFromAxisAngle(ears[i].userData.axis, turn));
+    say.textContent = s.control_mode === "enabled" ? "Motors on" : "Motors off";
+  } catch { say.textContent = "No answer yet. He may still be starting."; }
+  paint.render(scene, camera); setTimeout(look, 40);
+}
+look();
+</script>
+</html>

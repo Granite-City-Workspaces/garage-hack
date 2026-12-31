@@ -12,7 +12,8 @@
   },
   "forwardPorts": [
     8123,
-    8790
+    8790,
+    8791
   ],
   "portsAttributes": {
     "8123": {
@@ -21,6 +22,10 @@
     },
     "8790": {
       "label": "Robot API",
+      "onAutoForward": "silent"
+    },
+    "8791": {
+      "label": "Reachy",
       "onAutoForward": "silent"
     }
   },
