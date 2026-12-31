@@ -38,13 +38,15 @@ VS Code users with the **Dev Containers** extension can choose **Reopen in Conta
 | `sensor.garage_now_playing` | Song, artist and album |
 | `vacuum.garage` | Robot vacuum. `robots/` has an API to map and drive it |
 
+There is also a pretend [Reachy Mini](projects/reachy/README.md), a small expressive robot. See him at http://localhost:8791.
+
 The real room uses, or plans to use, the same names, so good work can move there later. Limits and quirks: [docs/entities.md](docs/entities.md).
 
 ## Make something
 - **By clicking:** in Home Assistant, go to Settings, then Automations. What you save lands in `ha/config/automations.yaml`. To share it, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **With Python:** copy a file in `examples/`. Your token is already set up.
 - **With anything else:** use Home Assistant's [REST](https://developers.home-assistant.io/docs/api/rest) or [WebSocket](https://developers.home-assistant.io/docs/api/websocket) API. The address and token are in `.env`.
-- **With robots:** see [robots/README.md](robots/README.md), or make a pretend [Reachy Mini say hello](projects/reachy/README.md).
+- **With robots:** see [robots/README.md](robots/README.md), or give the pretend [Reachy Mini](projects/reachy/README.md) something to do.
 
 Need a first project? See [docs/ideas.md](docs/ideas.md). Stuck? See [docs/help.md](docs/help.md). Ready to share? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

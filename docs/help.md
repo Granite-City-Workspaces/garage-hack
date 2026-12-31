@@ -4,7 +4,7 @@ Run `docker compose` commands on your own computer, in the project folder. **In 
 
 **Something did not start.** Run `docker compose ps`, then `docker compose logs homeassistant --tail 50`. The usual causes are Docker Desktop not running, or low memory (give Docker at least 4 GB).
 
-**"Port is already allocated".** Something else uses port 8123 or 8790. In VS Code, make a file named `.env` in the project folder with the line `HA_PORT=8124` or `ROBOT_API_PORT=8791`, then run `docker compose up -d` again.
+**"Port is already allocated".** Something else uses port 8123, 8790 or 8791. In VS Code, make a file named `.env` in the project folder with the line `HA_PORT=8124`, `ROBOT_API_PORT=8795` or `REACHY_PORT=8796`, then run `docker compose up -d` again.
 
 **I lost my password.** It's in `.env`, in the project folder.
 
@@ -13,6 +13,8 @@ Run `docker compose` commands on your own computer, in the project folder. **In 
 **Home Assistant says my YAML is wrong.** Go to Developer tools, then YAML, then Check configuration. To load a change, restart from the same page, or run `docker compose restart homeassistant`.
 
 **The robot refuses to go anywhere.** It accepts points only inside its allowed area (x and y from 1000 to 2000). After manual driving, run `docker compose restart robot-sim`.
+
+**Reachy is not answering.** Run `docker compose logs reachy-sim --tail 30`, then `docker compose restart reachy-sim`.
 
 **My code can't reach something on my own network.** That's on purpose: sandbox code can use the internet, but not the speakers, TVs, printers or other computers near you (see `docker/net.sh`).
 

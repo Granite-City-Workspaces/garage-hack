@@ -1,0 +1,8 @@
+[
+  {"emotion": "welcoming1"},
+  {"move": true, "yaw": 0.4, "antennas": [0.6, -0.6]},
+  {"move": true, "yaw": -0.4, "antennas": [-0.6, 0.6]},
+  {"move": true, "pitch": 0.35, "seconds": 0.6},
+  {"move": true},
+  {"emotion": "cheerful1"}
+]
